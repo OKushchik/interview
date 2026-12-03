@@ -32,8 +32,9 @@ const prepareBodySchema = z.union([
 const reportSchema = z.object({
   vacancy: vacancyBodySchema,
   config: z.object({
-    type: z.enum(['quiz', 'bot']),
+    type: z.enum(['quiz', 'bot', 'both']),
     questionCount: z.number(),
+    botCount: z.number().optional(),
     enableCoding: z.boolean(),
     codingCount: z.number().optional(),
   }),

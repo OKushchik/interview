@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import type { BotDraft, CodingDraft, ManualDrafts, ManualSection, QuizDraft, ManualStep, SeniorityLevel, Vacancy, VacancyFormData } from '@/types'
-import { AVAILABLE_SKILLS, MANUAL_SECTIONS, MANUAL_SECTION_LABELS, SENIORITY_LEVEL_OPTIONS, TEXTAREA_CLASS } from '@/types'
+import { MANUAL_SECTIONS, MANUAL_SECTION_LABELS, SENIORITY_LEVEL_OPTIONS, TEXTAREA_CLASS } from '@/types'
 import {
   EMPTY_FACTORIES, cleanDrafts, createEmptyDrafts, draftsFromVacancy, findPartialIndex, isDraftComplete, isDraftEmpty,
 } from '@/utils/manualVacancy'
 import { Modal } from '@/components/ui/Modal'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
+import { SkillsPicker } from '@/components/vacancies/SkillsPicker'
 
 interface ManualVacancyModalProps {
   isOpen: boolean
@@ -60,9 +60,6 @@ export function ManualVacancyModal({
   const current = section ? list[index] : null
   const isLastSection = section === MANUAL_SECTIONS[MANUAL_SECTIONS.length - 1]
   const stepNumber = STEPS.indexOf(step) + 1
-
-  const toggleSkill = (skill: string) =>
-    setSkills((prev) => (prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill]))
 
   const updateCurrent = (patch: object) => {
     if (!section) return
@@ -171,13 +168,7 @@ export function ManualVacancyModal({
       </div>
       <div className="space-y-3">
         <label className="block text-sm font-medium text-muted">Необхідні скіли (оберіть мінімум 1)</label>
-        <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-1">
-          {AVAILABLE_SKILLS.map((skill) => (
-            <button key={skill} type="button" onClick={() => toggleSkill(skill)} className="transition-transform hover:scale-105">
-              <Badge variant={skills.includes(skill) ? 'cyan' : 'default'}>{skill}</Badge>
-            </button>
-          ))}
-        </div>
+        <SkillsPicker value={skills} onChange={setSkills} />
       </div>
     </div>
   )

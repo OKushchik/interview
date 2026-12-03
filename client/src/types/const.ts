@@ -1,6 +1,6 @@
 import { Target, Bot } from 'lucide-react'
 import type { InterviewConfig } from './interface'
-import type { InterviewType, ManualSection, ModalSize, SeniorityLevel, VacancyJsonAction } from './type'
+import type { ManualSection, ModalSize, SeniorityLevel, VacancyJsonAction } from './type'
 
 export const SENIORITY_LABELS: Record<SeniorityLevel, string> = {
   junior: 'Junior',
@@ -28,7 +28,7 @@ export const DEFAULT_INTERVIEW_CONFIG: InterviewConfig = {
   codingCount: 1,
 }
 
-export const INTERVIEW_TYPE_OPTIONS: { value: InterviewType; label: string; description: string; icon: typeof Target }[] = [
+export const INTERVIEW_TYPE_OPTIONS: { value: 'quiz' | 'bot'; label: string; description: string; icon: typeof Target }[] = [
   {
     value: 'quiz',
     label: 'Quiz (Тести)',

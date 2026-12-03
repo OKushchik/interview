@@ -2,7 +2,7 @@ import type { BotQuestion, CodingTask, InterviewSession, QuizQuestion } from './
 
 export type SeniorityLevel = 'junior' | 'middle' | 'senior'
 
-export type InterviewType = 'quiz' | 'bot'
+export type InterviewType = 'quiz' | 'bot' | 'both'
 
 export type UserRole = 'super_admin' | 'provider_admin' | 'user'
 

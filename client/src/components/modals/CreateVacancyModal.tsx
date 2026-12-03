@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { VacancyFormData, InterviewConfig, SeniorityLevel } from '@/types'
 import { InterviewConfigFields } from './InterviewConfigFields'
-import { AVAILABLE_SKILLS, DEFAULT_INTERVIEW_CONFIG, SENIORITY_LEVEL_OPTIONS } from '@/types'
+import { DEFAULT_INTERVIEW_CONFIG, SENIORITY_LEVEL_OPTIONS } from '@/types'
 import { Modal } from '@/components/ui/Modal'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
+import { SkillsPicker } from '@/components/vacancies/SkillsPicker'
 
 interface CreateVacancyModalProps {
   isOpen: boolean
@@ -45,12 +45,6 @@ export function CreateVacancyModal({
     // Old saved configs may lack codingCount, so we fill in defaults.
     setConfig(isOpen ? { ...DEFAULT_INTERVIEW_CONFIG, ...initial?.interviewConfig } : DEFAULT_INTERVIEW_CONFIG)
   }, [isOpen, initial])
-
-  const toggleSkill = (skill: string) => {
-    setSkills((prev) =>
-      prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill],
-    )
-  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -94,20 +88,7 @@ export function CreateVacancyModal({
           <label className="block text-sm font-medium text-muted">
             Необхідні скіли (оберіть мінімум 1)
           </label>
-          <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-1">
-            {AVAILABLE_SKILLS.map((skill) => (
-              <button
-                key={skill}
-                type="button"
-                onClick={() => toggleSkill(skill)}
-                className="transition-transform hover:scale-105"
-              >
-                <Badge variant={skills.includes(skill) ? 'cyan' : 'default'}>
-                  {skill}
-                </Badge>
-              </button>
-            ))}
-          </div>
+          <SkillsPicker value={skills} onChange={setSkills} />
           {skills.length > 0 && (
             <p className="text-xs text-muted">Обрано: {skills.join(', ')}</p>
           )}
@@ -128,7 +109,7 @@ export function CreateVacancyModal({
               ? 'Усі користувачі проходитимуть співбесіду з цією конфігурацією.'
               : 'Кожен користувач налаштовуватиме конфігурацію сам.'}
           </p>
-          {configEnabled && <InterviewConfigFields value={config} onChange={setConfig} />}
+          {configEnabled && <InterviewConfigFields value={config} onChange={setConfig} separateCounts />}
         </div>
 
         {error && <p className="text-sm text-red-400">{error}</p>}

@@ -1,5 +1,6 @@
 import type { InterviewConfig, InterviewReport, InterviewSession, PrepareResponse, PreparedQuestions, Vacancy } from '@/types'
 import { apiRequest } from './api'
+import { hasBot, hasQuiz } from '@/utils/interviewType'
 import { pickRandom } from '@/utils/pickRandom'
 
 /**
@@ -12,17 +13,18 @@ function prepareFromStored(vacancy: Vacancy, config: InterviewConfig): PreparedQ
 
   const quiz = vacancy.quizQuestions ?? []
   const bot = vacancy.botQuestions ?? []
+  const botCount = config.botCount ?? config.questionCount
   if (config.questionCount > 0) {
-    if (config.type === 'quiz' && quiz.length === 0) return null
-    if (config.type === 'bot' && bot.length === 0) return null
+    if (hasQuiz(config) && quiz.length === 0) return null
+    if (hasBot(config) && bot.length === 0) return null
   }
   const codingCount = config.enableCoding ? config.codingCount ?? 1 : 0
   const coding = vacancy.codingTasks ?? []
   if (codingCount > 0 && coding.length === 0) return null
 
   return {
-    quizQuestions: config.type === 'quiz' ? pickRandom(quiz, config.questionCount) : [],
-    botQuestions: config.type === 'bot' ? pickRandom(bot, config.questionCount) : [],
+    quizQuestions: hasQuiz(config) ? pickRandom(quiz, config.questionCount) : [],
+    botQuestions: hasBot(config) ? pickRandom(bot, botCount) : [],
     codingTasks: pickRandom(coding, codingCount),
   }
 }

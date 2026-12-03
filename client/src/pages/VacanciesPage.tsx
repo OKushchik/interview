@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
-import type { Vacancy, VacancyFormData, InterviewConfig, LoadStatus, VacancyJsonAction } from '@/types'
+import type { Vacancy, VacancyFormData, InterviewConfig, LoadStatus, VacancyJsonAction, VacancyQuestionsJson } from '@/types'
 import { VACANCY_JSON_EXAMPLE } from '@/types'
 import { isManualVacancy } from '@/utils/manualVacancy'
 import { alignConfig, buildQuestionsJson, downloadJson, parseQuestionsJson } from '@/utils/vacancyJson'
@@ -19,6 +19,7 @@ import { ProviderSelect } from '@/components/vacancies/ProviderSelect'
 import { NoProviderAccess } from '@/components/vacancies/NoProviderAccess'
 import { CreateVacancyModal } from '@/components/modals/CreateVacancyModal'
 import { ManualVacancyModal } from '@/components/modals/ManualVacancyModal'
+import { EditVacancyQuestionsModal } from '@/components/modals/EditVacancyQuestionsModal'
 import { InterviewConfigModal } from '@/components/modals/InterviewConfigModal'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -54,7 +55,9 @@ export function VacanciesPage() {
   const [busy, setBusy] = useState(false)
   const [importingVacancy, setImportingVacancy] = useState<Vacancy | null>(null)
   const [importError, setImportError] = useState<string | null>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [questionsVacancy, setQuestionsVacancy] = useState<Vacancy | null>(null)
+  const [questionsError, setQuestionsError] = useState<string | null>(null)
+  const fileInputRef =useRef<HTMLInputElement>(null)
   // Stable object: the modal resets the form when initial changes, so a new object on every render would wipe the input.
   const editingManual = editingVacancy !== null && isManualVacancy(editingVacancy)
   const editInitial = useMemo(
@@ -189,6 +192,24 @@ export function VacanciesPage() {
     }
   }
 
+  const handleQuestionsSave = async (questions: VacancyQuestionsJson) => {
+    if (!slug || !questionsVacancy) return
+    setBusy(true)
+    setQuestionsError(null)
+    try {
+      let config = alignConfig(questionsVacancy.interviewConfig, questions)
+      // Without coding tasks the config must not require them, otherwise the server generates new ones.
+      if (config && !questions.codingTasks?.length) config = { ...config, enableCoding: false }
+      const updated = await vacanciesApi.importQuestions(slug, questionsVacancy.id, questions, config)
+      setApiVacancies((prev) => prev.map((v) => (v.id === updated.id ? updated : v)))
+      setQuestionsVacancy(null)
+    } catch (error) {
+      setQuestionsError(error instanceof ApiError ? error.message : 'Не вдалося зберегти питання')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const handleConfigStart =async (config: InterviewConfig, vacancyOverride?: Vacancy) => {
     const vacancy = vacancyOverride ?? selectedVacancy
     if (!vacancy) return
@@ -247,6 +268,7 @@ export function VacanciesPage() {
             isLoading={isGenerating && !showConfigModal && selectedVacancy?.id === vacancy.id}
             startDisabled={isGenerating}
             onEdit={canManageVacancies ? (v) => { setEditError(null); setEditingVacancy(v) } : undefined}
+            onEditQuestions={canManageVacancies ? (v) => { setQuestionsError(null); setQuestionsVacancy(v) } : undefined}
             onJson={canManageVacancies ? handleJsonAction : undefined}
             onDelete={canManageVacancies ? (v) => { setDeleteError(null); setDeletingVacancy(v) } : undefined}
           />
@@ -330,6 +352,14 @@ export function VacanciesPage() {
             initial={editingVacancy}
             heading="Редагувати вакансію"
             submitLabel="Зберегти"
+          />
+
+          <EditVacancyQuestionsModal
+            vacancy={questionsVacancy}
+            onClose={() => setQuestionsVacancy(null)}
+            onSubmit={handleQuestionsSave}
+            isSubmitting={busy}
+            error={questionsError}
           />
 
           <Modal
