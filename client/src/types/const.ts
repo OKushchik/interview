@@ -15,16 +15,19 @@ export const SENIORITY_COLORS: Record<SeniorityLevel, string> = {
 }
 
 export const AVAILABLE_SKILLS = [
-  'React', 'Angular', 'Vue', 'TypeScript', 'JavaScript',
-  'Node.js', 'Laravel', 'Python', 'PostgreSQL', 'Docker',
-  'Kubernetes', 'AWS', 'GraphQL', 'Redis', 'MongoDB',
-  'Next.js', 'Tailwind CSS', 'Git', 'CI/CD', 'REST API',
+  'AI', 'Angular', 'AWS', 'C#', 'CI/CD',
+  'Docker', 'Git', 'GraphQL', 'Java', 'JavaScript',
+  'Kubernetes', 'Laravel', 'LLM / Prompt Engineering', 'Machine Learning', 'MongoDB',
+  'Next.js', 'Node.js', 'PostgreSQL', 'Python', 'React',
+  'Redis', 'REST API', 'Tailwind CSS', 'TypeScript', 'Vue',
 ]
 
+/** Defaults when the vacancy has no fixed config: Quiz 20, Online Bot 1, online coding 1. */
 export const DEFAULT_INTERVIEW_CONFIG: InterviewConfig = {
-  type: 'quiz',
-  questionCount: 10,
-  enableCoding: false,
+  type: 'both',
+  questionCount: 20,
+  botCount: 1,
+  enableCoding: true,
   codingCount: 1,
 }
 
@@ -51,6 +54,9 @@ export const SENIORITY_LEVEL_OPTIONS: { value: SeniorityLevel; label: string; em
 
 /** If the DB has no questions, the server generates them, so the limit is the usual maximum of 20. */
 export const GENERATED_MAX = 20
+
+/** Quiz slider maximum in the vacancy config (AI creation). */
+export const QUIZ_COUNT_MAX = 50
 
 export const MODAL_SIZES: Record<ModalSize, string> = {
   md: 'max-w-md',
