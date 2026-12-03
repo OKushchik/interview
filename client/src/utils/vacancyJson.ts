@@ -70,7 +70,7 @@ export function alignConfig(config: InterviewConfig | null | undefined, question
   const coding = questions.codingTasks?.length
   return {
     ...config,
-    questionCount: quiz ? clamp(quiz) : config.questionCount,
+    questionCount: quiz ? Math.min(50, Math.max(1, quiz)) : config.questionCount,
     botCount: bot ? clamp(bot) : config.botCount ?? config.questionCount,
     ...(coding ? { enableCoding: true, codingCount: clamp(coding) } : {}),
   }

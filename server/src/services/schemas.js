@@ -50,12 +50,14 @@ export const changePasswordSchema = z.object({
   newPassword: z.string().min(8),
 })
 
+// Vacancy config: an unselected section (Quiz / Online Bot / coding) has 0 questions;
+// 'none' means neither Quiz nor Online Bot (e.g. coding only).
 const interviewConfigSchema = z.object({
-  type: z.enum(['quiz', 'bot', 'both']),
-  questionCount: z.number().int().min(1).max(20),
-  botCount: z.number().int().min(1).max(20).optional(),
+  type: z.enum(['quiz', 'bot', 'both', 'none']),
+  questionCount: z.number().int().min(0).max(50),
+  botCount: z.number().int().min(0).max(20).optional(),
   enableCoding: z.boolean(),
-  codingCount: z.number().int().min(1).max(20).default(1),
+  codingCount: z.number().int().min(0).max(20).default(1),
 })
 
 export const vacancyCreateSchema = z.object({
@@ -126,8 +128,8 @@ export const accessGrantSchema = z.union([
 ])
 
 export const prepareSchema = z.object({
-  type: z.enum(['quiz', 'bot', 'both']),
-  questionCount: z.number().int().min(1).max(20),
+  type: z.enum(['quiz', 'bot', 'both', 'none']),
+  questionCount: z.number().int().min(1).max(50),
   botCount: z.number().int().min(1).max(20).optional(),
   enableCoding: z.boolean(),
   codingCount: z.number().int().min(1).max(20).default(1),

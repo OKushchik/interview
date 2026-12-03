@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { VacancyFormData, InterviewConfig, SeniorityLevel } from '@/types'
 import { InterviewConfigFields } from './InterviewConfigFields'
 import { DEFAULT_INTERVIEW_CONFIG, SENIORITY_LEVEL_OPTIONS } from '@/types'
+import { hasBot, hasQuiz } from '@/utils/interviewType'
 import { Modal } from '@/components/ui/Modal'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
@@ -46,9 +47,13 @@ export function CreateVacancyModal({
     setConfig(isOpen ? { ...DEFAULT_INTERVIEW_CONFIG, ...initial?.interviewConfig } : DEFAULT_INTERVIEW_CONFIG)
   }, [isOpen, initial])
 
+  // With a fixed config at least one section (Quiz, Online Bot or coding) must be selected.
+  const configValid = !configEnabled || hasQuiz(config) || hasBot(config) || config.enableCoding
+  const canSubmit = Boolean(title.trim()) && skills.length > 0 && configValid
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!title.trim() || skills.length === 0) return
+    if (!canSubmit) return
     void onNext({ title: title.trim(), level, skills, interviewConfig: configEnabled ? config : null })
   }
 
@@ -112,11 +117,15 @@ export function CreateVacancyModal({
           {configEnabled && <InterviewConfigFields value={config} onChange={setConfig} separateCounts />}
         </div>
 
+        {configEnabled && !configValid && (
+          <p className="text-sm text-red-400">Оберіть хоча б один розділ: Quiz, Online Bot або онлайн кодинг.</p>
+        )}
+
         {error && <p className="text-sm text-red-400">{error}</p>}
 
         <div className="flex justify-end gap-3 pt-2">
           <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>Скасувати</Button>
-          <Button type="submit" disabled={isSubmitting || !title.trim() || skills.length === 0}>
+          <Button type="submit" disabled={isSubmitting || !canSubmit}>
             {isSubmitting ? 'Збереження…' : submitLabel}
           </Button>
         </div>

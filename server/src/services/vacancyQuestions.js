@@ -1,5 +1,5 @@
 import { isEmptyList } from '../lib/empty.js'
-import { botCount } from '../lib/questionCount.js'
+import { botCount, quizCount } from '../lib/questionCount.js'
 import { codingTaskCount } from '../lib/codingCount.js'
 
 /**
@@ -21,6 +21,8 @@ export async function generateVacancyQuestions(vacancy, config, generator, curre
   if (!config || !generator) return result
 
   const needsList = (list, count) => force || isEmptyList(list) || list.length !== count
+  const quizTotal = quizCount(config)
+  const botTotal = botCount(config)
   const codingCount = codingTaskCount(config)
 
   const attempt = async (label, run) => {
@@ -33,11 +35,11 @@ export async function generateVacancyQuestions(vacancy, config, generator, curre
   }
 
   const [quiz, bot, coding] = await Promise.all([
-    needsList(result.quizQuestions, config.questionCount)
-      ? attempt('quiz', () => generator.generateQuiz(vacancy, config.questionCount))
+    quizTotal > 0 && needsList(result.quizQuestions, quizTotal)
+      ? attempt('quiz', () => generator.generateQuiz(vacancy, quizTotal))
       : undefined,
-    needsList(result.botQuestions, botCount(config))
-      ? attempt('bot', () => generator.generateBot(vacancy, botCount(config)))
+    botTotal > 0 && needsList(result.botQuestions, botTotal)
+      ? attempt('bot', () => generator.generateBot(vacancy, botTotal))
       : undefined,
     codingCount > 0 && needsList(result.codingTasks, codingCount)
       ? attempt('coding', () => generator.generateCoding(vacancy, codingCount))
@@ -47,6 +49,8 @@ export async function generateVacancyQuestions(vacancy, config, generator, curre
   if (!isEmptyList(quiz)) result.quizQuestions = quiz
   if (!isEmptyList(bot)) result.botQuestions = bot
   if (!isEmptyList(coding)) result.codingTasks = coding
+  if (quizTotal === 0) result.quizQuestions = null
+  if (botTotal === 0) result.botQuestions = null
   if (codingCount === 0) result.codingTasks = null
 
   return result
