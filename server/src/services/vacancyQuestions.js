@@ -1,9 +1,10 @@
 import { isEmptyList } from '../lib/empty.js'
+import { botCount } from '../lib/questionCount.js'
 import { codingTaskCount } from '../lib/codingCount.js'
 
 /**
  * Generates questions for a saved interview configuration.
- * The question count (questionCount) is the same for Quiz and Online Bot;
+ * Quiz uses questionCount, Online Bot uses botCount (falls back to questionCount);
  * codingCount online coding tasks are created if enableCoding is on.
  *
  * `current` - questions that already exist; they are kept if they match the config
@@ -35,8 +36,8 @@ export async function generateVacancyQuestions(vacancy, config, generator, curre
     needsList(result.quizQuestions, config.questionCount)
       ? attempt('quiz', () => generator.generateQuiz(vacancy, config.questionCount))
       : undefined,
-    needsList(result.botQuestions, config.questionCount)
-      ? attempt('bot', () => generator.generateBot(vacancy, config.questionCount))
+    needsList(result.botQuestions, botCount(config))
+      ? attempt('bot', () => generator.generateBot(vacancy, botCount(config)))
       : undefined,
     codingCount > 0 && needsList(result.codingTasks, codingCount)
       ? attempt('coding', () => generator.generateCoding(vacancy, codingCount))

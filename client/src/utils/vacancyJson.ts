@@ -65,11 +65,13 @@ export function parseQuestionsJson(text: string): VacancyQuestionsJson {
 export function alignConfig(config: InterviewConfig | null | undefined, questions: VacancyQuestionsJson): InterviewConfig | undefined {
   if (!config) return undefined
   const clamp = (n: number) => Math.min(20, Math.max(1, n))
-  const count = questions.quizQuestions?.length || questions.botQuestions?.length
+  const quiz = questions.quizQuestions?.length
+  const bot = questions.botQuestions?.length
   const coding = questions.codingTasks?.length
   return {
     ...config,
-    questionCount: count ? clamp(count) : config.questionCount,
+    questionCount: quiz ? clamp(quiz) : config.questionCount,
+    botCount: bot ? clamp(bot) : config.botCount ?? config.questionCount,
     ...(coding ? { enableCoding: true, codingCount: clamp(coding) } : {}),
   }
 }

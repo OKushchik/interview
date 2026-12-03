@@ -51,8 +51,9 @@ export const changePasswordSchema = z.object({
 })
 
 const interviewConfigSchema = z.object({
-  type: z.enum(['quiz', 'bot']),
+  type: z.enum(['quiz', 'bot', 'both']),
   questionCount: z.number().int().min(1).max(20),
+  botCount: z.number().int().min(1).max(20).optional(),
   enableCoding: z.boolean(),
   codingCount: z.number().int().min(1).max(20).default(1),
 })
@@ -125,8 +126,9 @@ export const accessGrantSchema = z.union([
 ])
 
 export const prepareSchema = z.object({
-  type: z.enum(['quiz', 'bot']),
+  type: z.enum(['quiz', 'bot', 'both']),
   questionCount: z.number().int().min(1).max(20),
+  botCount: z.number().int().min(1).max(20).optional(),
   enableCoding: z.boolean(),
   codingCount: z.number().int().min(1).max(20).default(1),
 })

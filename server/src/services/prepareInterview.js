@@ -1,5 +1,6 @@
 import { isEmptyList } from '../lib/empty.js'
 import { codingTaskCount } from '../lib/codingCount.js'
+import { botCount, hasBot, hasQuiz } from '../lib/questionCount.js'
 import { pickRandom } from '../lib/pickRandom.js'
 
 export async function prepareInterview(vacancy, config, generator) {
@@ -7,7 +8,7 @@ export async function prepareInterview(vacancy, config, generator) {
   let botQuestions = []
   let codingTasks = []
 
-  if (config.type === 'quiz') {
+  if (hasQuiz(config)) {
     if (!isEmptyList(vacancy.quizQuestions)) {
       quizQuestions = pickRandom(vacancy.quizQuestions, config.questionCount)
     } else if (config.questionCount > 0) {
@@ -15,11 +16,11 @@ export async function prepareInterview(vacancy, config, generator) {
     }
   }
 
-  if (config.type === 'bot') {
+  if (hasBot(config)) {
     if (!isEmptyList(vacancy.botQuestions)) {
-      botQuestions = pickRandom(vacancy.botQuestions, config.questionCount)
-    } else if (config.questionCount > 0) {
-      botQuestions = await generator.generateBot(vacancy, config.questionCount)
+      botQuestions = pickRandom(vacancy.botQuestions, botCount(config))
+    } else if (botCount(config) > 0) {
+      botQuestions = await generator.generateBot(vacancy, botCount(config))
     }
   }
 

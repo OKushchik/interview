@@ -4,6 +4,7 @@ import type { InterviewConfig, Vacancy } from '@/types'
 import { DEFAULT_INTERVIEW_CONFIG, GENERATED_MAX } from '@/types'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
+import { hasBot, hasQuiz } from '@/utils/interviewType'
 import { isManualVacancy } from '@/utils/manualVacancy'
 import { InterviewConfigFields } from './InterviewConfigFields'
 
@@ -29,9 +30,8 @@ export function InterviewConfigModal({
   const [config, setConfig] = useState<InterviewConfig>(DEFAULT_INTERVIEW_CONFIG)
 
   // The maximum is the number of questions of this type stored in the DB for the vacancy.
-  const stored = config.type === 'quiz' ? vacancy?.quizQuestions : vacancy?.botQuestions
   const limits = {
-    questions: stored?.length || GENERATED_MAX,
+    questions: vacancy?.quizQuestions?.length || GENERATED_MAX,
     coding: vacancy?.codingTasks?.length || GENERATED_MAX,
   }
 
@@ -41,13 +41,15 @@ export function InterviewConfigModal({
     setConfig({ ...DEFAULT_INTERVIEW_CONFIG, ...vacancy?.interviewConfig })
   }, [isOpen, vacancy])
 
+  const botLimit = vacancy?.botQuestions?.length || GENERATED_MAX
   const questionCount = clamp(config.questionCount, limits.questions, 1)
+  const botCount = clamp(config.botCount ?? config.questionCount, botLimit, 1)
   const codingCount = clamp(config.codingCount ?? 1, limits.coding, 1)
   // A manually created vacancy without coding tasks is passed without the coding section (AI does not generate it).
   const noCoding = vacancy !== null && isManualVacancy(vacancy) && !vacancy.codingTasks?.length
   const enableCoding = config.enableCoding && !noCoding
-  const total = questionCount + (enableCoding ? codingCount : 0)
-  const effective: InterviewConfig = { ...config, questionCount, codingCount, enableCoding }
+  const total = (hasQuiz(config) ? questionCount : 0) + (hasBot(config) ? botCount : 0) + (enableCoding ? codingCount : 0)
+  const effective: InterviewConfig = { ...config, questionCount, botCount, codingCount, enableCoding }
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Конфігурація співбесіди" size="xl">
@@ -56,7 +58,7 @@ export function InterviewConfigModal({
       </p>
 
       <div className="space-y-6">
-        <InterviewConfigFields value={effective} onChange={setConfig} limits={limits} hideCoding={noCoding} />
+        <InterviewConfigFields value={effective} onChange={setConfig} limits={limits} botLimit={botLimit} hideCoding={noCoding} />
 
         {error && (
           <p className="text-sm text-red-400">{error}</p>

@@ -9,6 +9,7 @@ import { QuizInterview } from '@/components/interview/QuizInterview'
 import { BotInterview } from '@/components/interview/BotInterview'
 import { CodingSection } from '@/components/interview/CodingSection'
 import type { InterviewPhase } from '@/types'
+import { hasBot, hasQuiz } from '@/utils/interviewType'
 import { providerPath } from '@/utils/paths'
 
 export function InterviewPage() {
@@ -23,6 +24,7 @@ export function InterviewPage() {
     setReport,
   } = useInterviewStore()
 
+  const [stage, setStage] = useState<'quiz' | 'bot'>('quiz')
   const [phase, setPhase] = useState<InterviewPhase>('interview')
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({})
   const [botAnswers, setBotAnswers] = useState<Record<string, { answer: string; feedback?: string }>>({})
@@ -35,7 +37,10 @@ export function InterviewPage() {
 
   const { vacancy, config, quizQuestions, botQuestions, codingTasks } = currentSession
   const hasCoding = config.enableCoding && codingTasks.length > 0
-  const hasQuestions = config.type === 'quiz' ? quizQuestions.length > 0 : botQuestions.length > 0
+  const showQuiz = hasQuiz(config) && quizQuestions.length > 0
+  const showBot = hasBot(config) && botQuestions.length > 0
+  const hasQuestions = showQuiz || showBot
+  const activeStage = stage === 'quiz' && showQuiz ? 'quiz' : 'bot'
 
   const finishAndGenerateReport = async () => {
     setPhase('generating')
@@ -51,7 +56,9 @@ export function InterviewPage() {
   }
 
   const handleQuizComplete = () => {
-    if (hasCoding) {
+    if (showBot) {
+      setStage('bot')
+    } else if (hasCoding) {
       setPhase('coding')
     } else {
       finishAndGenerateReport()
@@ -81,7 +88,7 @@ export function InterviewPage() {
         <div className="text-center mb-8">
           <h2 className="text-2xl font-bold text-text">{vacancy.title}</h2>
           <p className="text-sm text-muted mt-1">
-            {config.type === 'quiz' ? '🎯 Quiz' : '🤖 Online Bot'}
+            {[hasQuiz(config) && '🎯 Quiz', hasBot(config) && '🤖 Online Bot'].filter(Boolean).join(' + ')}
             {config.enableCoding && ' + 💻 Кодинг'}
           </p>
         </div>
@@ -107,7 +114,7 @@ export function InterviewPage() {
           />
         )}
 
-        {phase === 'interview' && hasQuestions && config.type === 'quiz' && (
+        {phase === 'interview' && hasQuestions && activeStage === 'quiz' && (
           <QuizInterview
             questions={quizQuestions}
             answers={quizAnswers}
@@ -119,7 +126,7 @@ export function InterviewPage() {
           />
         )}
 
-        {phase === 'interview' && hasQuestions && config.type === 'bot' && (
+        {phase === 'interview' && hasQuestions && activeStage === 'bot' && (
           <BotInterview
             questions={botQuestions}
             answers={botAnswers}

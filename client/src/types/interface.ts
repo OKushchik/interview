@@ -50,7 +50,10 @@ export interface ManualDrafts {
 
 export interface InterviewConfig {
   type: InterviewType
+  /** Number of Quiz questions. */
   questionCount: number
+  /** Number of Online Bot questions; if absent, questionCount is used. */
+  botCount?: number
   enableCoding: boolean
   /** Number of online coding tasks (0-20), applies only when enableCoding. */
   codingCount: number

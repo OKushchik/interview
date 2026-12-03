@@ -1,4 +1,4 @@
-import { ArrowRight, Loader2, Pencil, Trash2 } from 'lucide-react'
+import { ArrowRight, ListChecks, Loader2, Pencil, Trash2 } from 'lucide-react'
 import type { Vacancy, VacancyJsonAction } from '@/types'
 import { SENIORITY_LABELS, SENIORITY_COLORS, VACANCY_JSON_OPTIONS } from '@/types'
 import { Card } from '@/components/ui/Card'
@@ -12,6 +12,8 @@ interface VacancyCardProps {
   onEdit?: (vacancy: Vacancy) => void
   /** If passed, a 'Delete' button is shown (admins only). */
   onDelete?: (vacancy: Vacancy) => void
+  /** If passed, an 'Edit questions' button is shown (admins only). */
+  onEditQuestions?: (vacancy: Vacancy) => void
   /** If passed, a 'JSON' choice is shown (question import/export, admins only). */
   onJson?: (vacancy: Vacancy, action: VacancyJsonAction) => void
   /** Questions for this vacancy are being generated right now. */
@@ -20,7 +22,7 @@ interface VacancyCardProps {
   startDisabled?: boolean
 }
 
-export function VacancyCard({ vacancy, onStart, onEdit, onDelete, onJson, isLoading = false, startDisabled = false }: VacancyCardProps) {
+export function VacancyCard({ vacancy, onStart, onEdit, onDelete, onEditQuestions, onJson, isLoading = false, startDisabled = false }: VacancyCardProps) {
   return (
     <Card hoverable className="flex flex-col h-full">
       <div className="flex items-start justify-between mb-3">
@@ -67,6 +69,13 @@ export function VacancyCard({ vacancy, onStart, onEdit, onDelete, onJson, isLoad
             </Button>
           )}
         </div>
+      )}
+
+      {onEditQuestions && (
+        <Button variant="secondary" size="sm" onClick={() => onEditQuestions(vacancy)} className="w-full mt-2">
+          <ListChecks size={14} />
+          Редагувати питання
+        </Button>
       )}
 
       {onJson && (
